@@ -3,6 +3,7 @@
   const { loadFoods } = window.KCAL.foods;
   const { formatHuman } = window.KCAL.date;
   const { loadSettings } = window.KCAL.settings;
+  const {removeTodo} = window.KCAL.todos;
 
   function totals(entries) {
     return entries.reduce(
@@ -105,8 +106,50 @@
     document.getElementById("total-protein").textContent = round(t.protein);
     document.getElementById("total-carbs").textContent = round(t.carbs);
     document.getElementById("total-fat").textContent = round(t.fat);
-
     renderGoalBars(entries);
+    renderTodos("todo-list-day", KCAL.todos.fetchTodosByDay(date), false)
+  }
+
+
+  function renderTodos(element = "todo-list", todos = KCAL.todos.loadTodos(), deleteOption = true) {
+    const container = document.getElementById(element);
+
+    if (!todos.length) {
+      container.innerHTML = "<p>No todos added yet.</p>";
+      return;
+    }
+
+    container.innerHTML = todos
+        .map((todo) => {
+          return `
+                <div class="todo-item">
+                    <div class="todo-content">
+                        <strong>${todo.description}</strong>
+                        <div class="todo-days">
+                            ${todo.days.join(", ")}
+                        </div>
+                    </div>
+
+                    ${deleteOption ? `<button
+                        class="todo-delete-btn"
+                        data-id="${todo.id}"
+                    >
+                        Delete
+                    </button>` : ``}
+                    
+                </div>
+            `;
+        })
+        .join("");
+
+    container
+        .querySelectorAll(".todo-delete-btn")
+        .forEach((button) => {
+          button.addEventListener("click", () => {
+            removeTodo(button.dataset.id);
+            renderTodos();
+          });
+        });
   }
 
   function renderFoods() {
@@ -294,6 +337,7 @@
     renderFoodSelect,
     renderDay,
     renderFoods,
+    renderTodos,
     renderSettings,
     renderCalendar,
     renderCalendarDetail,

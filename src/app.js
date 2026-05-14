@@ -3,10 +3,12 @@
     const {addEntry, removeEntry} = window.KCAL.storage;
     const {downloadJsonFile, validateFoodInput, copyToClipboard} = window.KCAL.data;
     const {addFood, removeFood, getFood, loadFoods} = window.KCAL.foods;
+    const {addTodo} = window.KCAL.todos;
     const {saveSettings} = window.KCAL.settings;
     const {
         renderDay,
         renderFoods,
+        renderTodos,
         renderFoodSelect,
         renderSettings,
         renderCalendar,
@@ -135,6 +137,7 @@
         setActiveTab("#/settings");
         showView("settings");
         renderSettings();
+        renderTodos()
     }
 
     function shiftMonth(yearMonth, delta) {
@@ -177,7 +180,7 @@
         const json = JSON.parse(textContent)
         const foodItems = Array.isArray(json) ? json : [json];
         for (const item of foodItems) {
-            addFood({id: crypto.randomUUID(),...item})
+            addFood({id: crypto.randomUUID(), ...item})
         }
         renderFoods()
         document.getElementById("import-text").value = ""
@@ -229,12 +232,43 @@ Or
         await copyToClipboard(JSON.stringify(food))
     }
 
+    function handleAddTodo() {
+        const form = document.getElementById("todo-form");
+        const input = document.getElementById("todoInput");
+
+        const description = input.value.trim();
+
+        if (!description) {
+            return;
+        }
+
+        const checkedDays = Array.from(
+            document.querySelectorAll(
+                '#days input[type="checkbox"]:checked'
+            )
+        ).map((checkbox) => checkbox.value);
+
+        const days = checkedDays.length
+            ? checkedDays
+            : ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+        addTodo({
+            description,
+            days
+        });
+
+        form.reset();
+
+        renderTodos();
+    }
+
     function init() {
         document.getElementById("add-entry-form").addEventListener("submit", handleAddEntry);
         document.getElementById("entry-list").addEventListener("click", handleEntryListClick);
         document.getElementById("add-food-form").addEventListener("submit", handleAddFood);
         document.getElementById("foods-list").addEventListener("click", handleFoodsListClick);
         document.getElementById("settings-form").addEventListener("submit", handleSaveSettings);
+        document.getElementById("todo-form").addEventListener("submit", handleAddTodo)
         document.getElementById("export-food-database").addEventListener("click", handleExportFoodDatabase);
         document.getElementById("import-food-data").addEventListener("click", handleImportFoodDatabase);
         document.getElementById("copy-food-database").addEventListener("click", handleFoodCopy);

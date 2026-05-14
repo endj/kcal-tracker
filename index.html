@@ -99,6 +99,8 @@
           </span>
             </div>
         </div>
+
+        <div id="todo-list-day" class="todo-list"></div>
     </section>
 
     <!-- My Foods view -->
@@ -155,8 +157,7 @@
 
     <!-- Settings view -->
     <section id="view-settings" class="view" hidden>
-        <h2 class="view-title">Settings</h2>
-        <p class="view-sub">Daily goals.</p>
+        <h2 class="view-title">Macro and Calorie Goal</h2>
 
         <form id="settings-form" class="settings-form" autocomplete="off">
             <div class="settings-row">
@@ -189,11 +190,35 @@
             </div>
             <button type="submit" class="settings-save-btn">Save</button>
         </form>
+        <h2 class="view-title">Daily Todo's</h2>
+
+        <form id="todo-form" class="settings-form">
+            <div class="settings-row">
+
+                <div class="settings-input-wrap">
+                    <input id="todoInput" name="kcalGoal" type="text" placeholder="Description" required/>
+                </div>
+
+                <div id="days">
+                    <label><input type="checkbox" value="mon"/> Mon</label>
+                    <label><input type="checkbox" value="tue"/> Tue</label>
+                    <label><input type="checkbox" value="wed"/> Wed</label>
+                    <label><input type="checkbox" value="thu"/> Thu</label>
+                    <label><input type="checkbox" value="fri"/> Fri</label>
+                    <label><input type="checkbox" value="sat"/> Sat</label>
+                    <label><input type="checkbox" value="sun"/> Sun</label>
+                </div>
+            </div>
+            <button type="submit" class="settings-save-btn">Add Todo</button>
+        </form>
+        <div id="todo-list" class="todo-list"></div>
+
     </section>
 </main>
 
 <script src="src/date.js"></script>
 <script src="src/data.js"></script>
+<script src="src/todos.js"></script>
 <script src="src/storage.js"></script>
 <script src="src/foods.js"></script>
 <script src="src/settings.js"></script>
