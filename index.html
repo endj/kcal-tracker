@@ -2,190 +2,204 @@
 <html lang="en">
 
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>KCALtracker</title>
-  <link rel="stylesheet" href="styles.css" />
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>KCALtracker</title>
+    <link rel="stylesheet" href="styles.css"/>
 </head>
 
 <body>
-  <main>
+<main>
     <header class="app-header">
-      <h1>KCALtracker</h1>
-      <nav class="tabs">
-        <a href="#/" data-tab="#/" class="tab">Today</a>
-        <a href="#/foods" data-tab="#/foods" class="tab">My Foods</a>
-        <a href="#/calendar" data-tab="#/calendar" class="tab">Calendar</a>
-        <a href="#/settings" data-tab="#/settings" class="tab">Settings</a>
-      </nav>
+        <h1>KCALtracker</h1>
+        <nav class="tabs">
+            <a href="#/" data-tab="#/" class="tab">Today</a>
+            <a href="#/foods" data-tab="#/foods" class="tab">My Foods</a>
+            <a href="#/calendar" data-tab="#/calendar" class="tab">Calendar</a>
+            <a href="#/settings" data-tab="#/settings" class="tab">Settings</a>
+        </nav>
     </header>
 
     <!-- Today view -->
     <section id="view-today" class="view" hidden>
-      <div class="day-nav">
-        <button id="prev-day" aria-label="Previous day">←</button>
-        <span id="date-label" class="date-label"></span>
-        <button id="next-day" aria-label="Next day">→</button>
-      </div>
-      <button id="today" class="today-btn">Today</button>
+        <div class="day-nav">
+            <button id="prev-day" aria-label="Previous day">←</button>
+            <span id="date-label" class="date-label"></span>
+            <button id="next-day" aria-label="Next day">→</button>
+        </div>
+        <button id="today" class="today-btn">Today</button>
 
-      <!-- Goal progress bars -->
-      <div id="goal-bars" class="goal-bars">
-        <div class="goal-bar-row">
-          <div class="goal-bar-labels">
-            <span class="goal-bar-name">Calories</span>
-            <span class="goal-bar-values"><span id="bar-kcal-current">0</span> / <span id="bar-kcal-goal">0</span>
+        <!-- Goal progress bars -->
+        <div id="goal-bars" class="goal-bars">
+            <div class="goal-bar-row">
+                <div class="goal-bar-labels">
+                    <span class="goal-bar-name">Calories</span>
+                    <span class="goal-bar-values"><span id="bar-kcal-current">0</span> / <span
+                            id="bar-kcal-goal">0</span>
               kcal</span>
-          </div>
-          <div class="goal-bar-track">
-            <div id="bar-kcal" class="goal-bar-fill"></div>
-          </div>
-        </div>
-        <div class="goal-bar-row">
-          <div class="goal-bar-labels">
-            <span class="goal-bar-name">Protein</span>
-            <span class="goal-bar-values"><span id="bar-protein-current">0</span> / <span id="bar-protein-goal">0</span>
+                </div>
+                <div class="goal-bar-track">
+                    <div id="bar-kcal" class="goal-bar-fill"></div>
+                </div>
+            </div>
+            <div class="goal-bar-row">
+                <div class="goal-bar-labels">
+                    <span class="goal-bar-name">Protein</span>
+                    <span class="goal-bar-values"><span id="bar-protein-current">0</span> / <span id="bar-protein-goal">0</span>
               g</span>
-          </div>
-          <div class="goal-bar-track">
-            <div id="bar-protein" class="goal-bar-fill goal-bar-protein"></div>
-          </div>
-        </div>
-        <div class="goal-bar-row">
-          <div class="goal-bar-labels">
-            <span class="goal-bar-name">Carbs</span>
-            <span class="goal-bar-values"><span id="bar-carbs-current">0</span> / <span id="bar-carbs-goal">0</span>
+                </div>
+                <div class="goal-bar-track">
+                    <div id="bar-protein" class="goal-bar-fill goal-bar-protein"></div>
+                </div>
+            </div>
+            <div class="goal-bar-row">
+                <div class="goal-bar-labels">
+                    <span class="goal-bar-name">Carbs</span>
+                    <span class="goal-bar-values"><span id="bar-carbs-current">0</span> / <span
+                            id="bar-carbs-goal">0</span>
               g</span>
-          </div>
-          <div class="goal-bar-track">
-            <div id="bar-carbs" class="goal-bar-fill goal-bar-carbs"></div>
-          </div>
-        </div>
-        <div class="goal-bar-row">
-          <div class="goal-bar-labels">
-            <span class="goal-bar-name">Fat</span>
-            <span class="goal-bar-values"><span id="bar-fat-current">0</span> / <span id="bar-fat-goal">0</span>
+                </div>
+                <div class="goal-bar-track">
+                    <div id="bar-carbs" class="goal-bar-fill goal-bar-carbs"></div>
+                </div>
+            </div>
+            <div class="goal-bar-row">
+                <div class="goal-bar-labels">
+                    <span class="goal-bar-name">Fat</span>
+                    <span class="goal-bar-values"><span id="bar-fat-current">0</span> / <span id="bar-fat-goal">0</span>
               g</span>
-          </div>
-          <div class="goal-bar-track">
-            <div id="bar-fat" class="goal-bar-fill goal-bar-fat"></div>
-          </div>
+                </div>
+                <div class="goal-bar-track">
+                    <div id="bar-fat" class="goal-bar-fill goal-bar-fat"></div>
+                </div>
+            </div>
         </div>
-      </div>
 
-      <form id="add-entry-form" class="card-form" autocomplete="off">
-        <select name="foodId" required>
-          <option value="">Select a food…</option>
-        </select>
-        <input name="grams" type="number" min="0" step="any" placeholder="grams" required />
-        <button type="submit">Add</button>
-      </form>
-      <p id="no-foods-hint" class="hint" hidden>
-        You haven't registered any foods yet.
-        <a href="#/foods">Add one in My Foods</a> first.
-      </p>
+        <form id="add-entry-form" class="card-form" autocomplete="off">
+            <select name="foodId" required>
+                <option value="">Select a food…</option>
+            </select>
+            <input name="grams" type="number" min="0" step="any" placeholder="grams" required/>
+            <button type="submit">Add</button>
+        </form>
+        <p id="no-foods-hint" class="hint" hidden>
+            You haven't registered any foods yet.
+            <a href="#/foods">Add one in My Foods</a> first.
+        </p>
 
-      <div class="log-section">
-        <ul id="entry-list"></ul>
-        <div class="totals">
-          <span class="totals-label">Total</span>
-          <span class="totals-values">
+        <div class="log-section">
+            <ul id="entry-list"></ul>
+            <div class="totals">
+                <span class="totals-label">Total</span>
+                <span class="totals-values">
             <span><strong id="total-kcal">0</strong> kcal</span>
             <span>P <strong id="total-protein">0</strong>g</span>
             <span>C <strong id="total-carbs">0</strong>g</span>
             <span>F <strong id="total-fat">0</strong>g</span>
           </span>
+            </div>
         </div>
-      </div>
     </section>
 
     <!-- My Foods view -->
     <section id="view-foods" class="view" hidden>
-      <h2 class="view-title">My Foods</h2>
-      <p class="view-sub">Macros are per 100g.</p>
+        <h2 class="view-title">My Foods</h2>
+        <p class="view-sub">Macros are per 100g.</p>
 
-      <form id="add-food-form" class="card-form" autocomplete="off">
-        <input name="name" type="text" placeholder="Food name" required />
-        <input name="kcal" type="number" min="0" step="any" placeholder="kcal" required />
-        <input name="protein" type="number" min="0" step="any" placeholder="P (g)" required />
-        <input name="carbs" type="number" min="0" step="any" placeholder="C (g)" required />
-        <input name="fat" type="number" min="0" step="any" placeholder="F (g)" required />
-        <button type="submit">Save</button>
-      </form>
+        <form id="add-food-form" class="card-form" autocomplete="off">
+            <input name="name" type="text" placeholder="Food name" required/>
+            <input name="kcal" type="number" min="0" step="any" placeholder="kcal" required/>
+            <input name="protein" type="number" min="0" step="any" placeholder="P (g)" required/>
+            <input name="carbs" type="number" min="0" step="any" placeholder="C (g)" required/>
+            <input name="fat" type="number" min="0" step="any" placeholder="F (g)" required/>
+            <button type="submit">Save</button>
+        </form>
 
-      <div class="log-section">
-        <ul id="foods-list"></ul>
-      </div>
+        <div class="log-section">
+            <ul id="foods-list"></ul>
+        </div>
+
+        <div>
+            <p>Database Management</p>
+            <textarea id="import-text" class="import-form" placeholder="Paste here"></textarea>
+            <div class="import-btn-container">
+                <button id="import-food-data" type="submit" class="import-btn" disabled>Import Food</button>
+                <button id="export-food-database" type="submit" class="import-btn">Export Food Database</button>
+                <button id="copy-food-database" type="submit" class="import-btn">Copy To Clipboard</button>
+            </div>
+            <pre id="import-alert" class="import-alert" hidden></pre>
+        </div>
     </section>
 
     <!-- Calendar view -->
     <section id="view-calendar" class="view" hidden>
-      <div class="cal-header">
-        <button id="cal-prev" aria-label="Previous month">←</button>
-        <span id="cal-month-label" class="cal-month-label"></span>
-        <button id="cal-next" aria-label="Next month">→</button>
-      </div>
+        <div class="cal-header">
+            <button id="cal-prev" aria-label="Previous month">←</button>
+            <span id="cal-month-label" class="cal-month-label"></span>
+            <button id="cal-next" aria-label="Next month">→</button>
+        </div>
 
-      <div class="cal-grid">
-        <div class="cal-dow">Mon</div>
-        <div class="cal-dow">Tue</div>
-        <div class="cal-dow">Wed</div>
-        <div class="cal-dow">Thu</div>
-        <div class="cal-dow">Fri</div>
-        <div class="cal-dow">Sat</div>
-        <div class="cal-dow">Sun</div>
-        <div id="cal-days"></div>
-      </div>
+        <div class="cal-grid">
+            <div class="cal-dow">Mon</div>
+            <div class="cal-dow">Tue</div>
+            <div class="cal-dow">Wed</div>
+            <div class="cal-dow">Thu</div>
+            <div class="cal-dow">Fri</div>
+            <div class="cal-dow">Sat</div>
+            <div class="cal-dow">Sun</div>
+            <div id="cal-days"></div>
+        </div>
 
-      <div id="cal-detail" class="cal-detail" hidden></div>
+        <div id="cal-detail" class="cal-detail" hidden></div>
     </section>
 
     <!-- Settings view -->
     <section id="view-settings" class="view" hidden>
-      <h2 class="view-title">Settings</h2>
-      <p class="view-sub">Daily goals.</p>
+        <h2 class="view-title">Settings</h2>
+        <p class="view-sub">Daily goals.</p>
 
-      <form id="settings-form" class="settings-form" autocomplete="off">
-        <div class="settings-row">
-          <label for="set-kcal">Calories</label>
-          <div class="settings-input-wrap">
-            <input id="set-kcal" name="kcalGoal" type="number" min="0" step="1" required />
-            <span class="settings-unit">kcal</span>
-          </div>
-        </div>
-        <div class="settings-row">
-          <label for="set-protein">Protein</label>
-          <div class="settings-input-wrap">
-            <input id="set-protein" name="proteinGoal" type="number" min="0" step="1" required />
-            <span class="settings-unit">g</span>
-          </div>
-        </div>
-        <div class="settings-row">
-          <label for="set-carbs">Carbs</label>
-          <div class="settings-input-wrap">
-            <input id="set-carbs" name="carbsGoal" type="number" min="0" step="1" required />
-            <span class="settings-unit">g</span>
-          </div>
-        </div>
-        <div class="settings-row">
-          <label for="set-fat">Fat</label>
-          <div class="settings-input-wrap">
-            <input id="set-fat" name="fatGoal" type="number" min="0" step="1" required />
-            <span class="settings-unit">g</span>
-          </div>
-        </div>
-        <button type="submit" class="settings-save-btn">Save</button>
-      </form>
+        <form id="settings-form" class="settings-form" autocomplete="off">
+            <div class="settings-row">
+                <label for="set-kcal">Calories</label>
+                <div class="settings-input-wrap">
+                    <input id="set-kcal" name="kcalGoal" type="number" min="0" step="1" required/>
+                    <span class="settings-unit">kcal</span>
+                </div>
+            </div>
+            <div class="settings-row">
+                <label for="set-protein">Protein</label>
+                <div class="settings-input-wrap">
+                    <input id="set-protein" name="proteinGoal" type="number" min="0" step="1" required/>
+                    <span class="settings-unit">g</span>
+                </div>
+            </div>
+            <div class="settings-row">
+                <label for="set-carbs">Carbs</label>
+                <div class="settings-input-wrap">
+                    <input id="set-carbs" name="carbsGoal" type="number" min="0" step="1" required/>
+                    <span class="settings-unit">g</span>
+                </div>
+            </div>
+            <div class="settings-row">
+                <label for="set-fat">Fat</label>
+                <div class="settings-input-wrap">
+                    <input id="set-fat" name="fatGoal" type="number" min="0" step="1" required/>
+                    <span class="settings-unit">g</span>
+                </div>
+            </div>
+            <button type="submit" class="settings-save-btn">Save</button>
+        </form>
     </section>
-  </main>
+</main>
 
-  <script src="src/date.js"></script>
-  <script src="src/storage.js"></script>
-  <script src="src/foods.js"></script>
-  <script src="src/settings.js"></script>
-  <script src="src/router.js"></script>
-  <script src="src/render.js"></script>
-  <script src="src/app.js"></script>
+<script src="src/date.js"></script>
+<script src="src/data.js"></script>
+<script src="src/storage.js"></script>
+<script src="src/foods.js"></script>
+<script src="src/settings.js"></script>
+<script src="src/router.js"></script>
+<script src="src/render.js"></script>
+<script src="src/app.js"></script>
 </body>
 
 </html>
