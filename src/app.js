@@ -1,0 +1,203 @@
+(function () {
+  const { todayISO, shiftDay } = window.KCAL.date;
+  const { addEntry, removeEntry } = window.KCAL.storage;
+  const { addFood, removeFood, getFood } = window.KCAL.foods;
+  const { saveSettings } = window.KCAL.settings;
+  const {
+    renderDay,
+    renderFoods,
+    renderFoodSelect,
+    renderSettings,
+    renderCalendar,
+    renderCalendarDetail,
+    setActiveTab,
+    showView,
+  } = window.KCAL.render;
+  const { route, setFallback, startRouter } = window.KCAL.router;
+
+  let currentDate = todayISO();
+  let calMonth = todayISO().slice(0, 7); // "YYYY-MM"
+  let calSelected = null;
+
+  function readNumber(input, { allowZero = true } = {}) {
+    const v = parseFloat(input.value);
+    if (Number.isNaN(v)) return null;
+    if (v < 0) return null;
+    if (!allowZero && v === 0) return null;
+    return v;
+  }
+
+  function handleAddEntry(e) {
+    e.preventDefault();
+    const form = e.target;
+    const foodId = form.elements.foodId.value;
+    const grams = readNumber(form.elements.grams, { allowZero: false });
+    if (!foodId || grams === null) {
+      form.elements.foodId.focus();
+      return;
+    }
+    const food = getFood(foodId);
+    if (!food) {
+      alert("That food no longer exists.");
+      renderFoodSelect();
+      return;
+    }
+    const factor = grams / 100;
+    addEntry(currentDate, {
+      id: crypto.randomUUID(),
+      foodId: food.id,
+      name: food.name,
+      grams,
+      kcal: food.kcalPer100g * factor,
+      protein: food.proteinPer100g * factor,
+      carbs: food.carbsPer100g * factor,
+      fat: food.fatPer100g * factor,
+    });
+    form.reset();
+    form.elements.foodId.focus();
+    renderDay(currentDate);
+  }
+
+  function handleEntryListClick(e) {
+    const btn = e.target.closest(".delete");
+    if (!btn) return;
+    removeEntry(currentDate, btn.dataset.id);
+    renderDay(currentDate);
+  }
+
+  function handleAddFood(e) {
+    e.preventDefault();
+    const form = e.target;
+    const name = form.elements.name.value.trim();
+    const kcal = readNumber(form.elements.kcal);
+    const protein = readNumber(form.elements.protein);
+    const carbs = readNumber(form.elements.carbs);
+    const fat = readNumber(form.elements.fat);
+    if (!name || kcal === null || protein === null || carbs === null || fat === null) {
+      form.elements.name.focus();
+      return;
+    }
+    addFood({
+      id: crypto.randomUUID(),
+      name,
+      kcalPer100g: kcal,
+      proteinPer100g: protein,
+      carbsPer100g: carbs,
+      fatPer100g: fat,
+    });
+    form.reset();
+    form.elements.name.focus();
+    renderFoods();
+  }
+
+  function handleFoodsListClick(e) {
+    const btn = e.target.closest(".delete");
+    if (!btn) return;
+    removeFood(btn.dataset.id);
+    renderFoods();
+  }
+
+  function handleSaveSettings(e) {
+    e.preventDefault();
+    const form = e.target;
+    const kcalGoal = readNumber(form.elements.kcalGoal);
+    const proteinGoal = readNumber(form.elements.proteinGoal);
+    const carbsGoal = readNumber(form.elements.carbsGoal);
+    const fatGoal = readNumber(form.elements.fatGoal);
+    if (kcalGoal === null || proteinGoal === null || carbsGoal === null || fatGoal === null) return;
+    saveSettings({ kcalGoal, proteinGoal, carbsGoal, fatGoal });
+
+    const btn = form.querySelector("button[type=submit]");
+    const orig = btn.textContent;
+    btn.textContent = "Saved!";
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.disabled = false;
+    }, 1500);
+  }
+
+  function showToday() {
+    setActiveTab("#/");
+    showView("today");
+    renderFoodSelect();
+    renderDay(currentDate);
+  }
+
+  function showFoods() {
+    setActiveTab("#/foods");
+    showView("foods");
+    renderFoods();
+  }
+
+  function showSettings() {
+    setActiveTab("#/settings");
+    showView("settings");
+    renderSettings();
+  }
+
+  function shiftMonth(yearMonth, delta) {
+    const [y, m] = yearMonth.split("-").map(Number);
+    const dt = new Date(y, m - 1 + delta, 1);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function showCalendar() {
+    setActiveTab("#/calendar");
+    showView("calendar");
+    renderCalendar(calMonth, calSelected);
+    renderCalendarDetail(calSelected);
+  }
+
+  function handleCalDayClick(e) {
+    const cell = e.target.closest(".cal-cell[data-date]");
+    if (!cell) return;
+    const date = cell.dataset.date;
+    calSelected = calSelected === date ? null : date;
+    renderCalendar(calMonth, calSelected);
+    renderCalendarDetail(calSelected);
+  }
+
+  function init() {
+    document.getElementById("add-entry-form").addEventListener("submit", handleAddEntry);
+    document.getElementById("entry-list").addEventListener("click", handleEntryListClick);
+    document.getElementById("add-food-form").addEventListener("submit", handleAddFood);
+    document.getElementById("foods-list").addEventListener("click", handleFoodsListClick);
+    document.getElementById("settings-form").addEventListener("submit", handleSaveSettings);
+    document.getElementById("cal-days").addEventListener("click", handleCalDayClick);
+    document.getElementById("cal-prev").addEventListener("click", () => {
+      calMonth = shiftMonth(calMonth, -1);
+      renderCalendar(calMonth, calSelected);
+    });
+    document.getElementById("cal-next").addEventListener("click", () => {
+      calMonth = shiftMonth(calMonth, 1);
+      renderCalendar(calMonth, calSelected);
+    });
+
+    document.getElementById("prev-day").addEventListener("click", () => {
+      currentDate = shiftDay(currentDate, -1);
+      renderDay(currentDate);
+    });
+    document.getElementById("next-day").addEventListener("click", () => {
+      currentDate = shiftDay(currentDate, 1);
+      renderDay(currentDate);
+    });
+    document.getElementById("today").addEventListener("click", () => {
+      currentDate = todayISO();
+      renderDay(currentDate);
+    });
+
+    route("#/", showToday);
+    route("#/foods", showFoods);
+    route("#/calendar", showCalendar);
+    route("#/settings", showSettings);
+    setFallback(showToday);
+    startRouter();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
