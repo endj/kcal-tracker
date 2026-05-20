@@ -29,6 +29,29 @@
         </div>
         <button id="today" class="today-btn">Today</button>
 
+        <!-- Daily Food Entry -->
+        <form id="add-entry-form" class="card-form" autocomplete="off">
+            <select name="foodId" required>
+                <option value="">Select a food…</option>
+            </select>
+            <input name="grams" type="number" min="0" step="any" placeholder="grams" required/>
+            <button type="submit">Add</button>
+        </form>
+
+        <form id="add-free-form" class="card-form" autocomplete="off">
+            <input name="name" type="text" placeholder="Food name" required/>
+            <input name="kcal" type="number" min="0" step="any" placeholder="kcal" required/>
+            <input name="protein" type="number" min="0" step="any" placeholder="P (g)" required/>
+            <input name="carbs" type="number" min="0" step="any" placeholder="C (g)" required/>
+            <input name="fat" type="number" min="0" step="any" placeholder="F (g)" required/>
+            <button type="submit">Add</button>
+        </form>
+
+        <p id="no-foods-hint" class="hint" hidden>
+            You haven't registered any foods yet.
+            <a href="#/foods">Add one in My Foods</a> first.
+        </p>
+
         <!-- Goal progress bars -->
         <div id="goal-bars" class="goal-bars">
             <div class="goal-bar-row">
@@ -75,28 +98,18 @@
             </div>
         </div>
 
-        <form id="add-entry-form" class="card-form" autocomplete="off">
-            <select name="foodId" required>
-                <option value="">Select a food…</option>
-            </select>
-            <input name="grams" type="number" min="0" step="any" placeholder="grams" required/>
-            <button type="submit">Add</button>
-        </form>
-        <p id="no-foods-hint" class="hint" hidden>
-            You haven't registered any foods yet.
-            <a href="#/foods">Add one in My Foods</a> first.
-        </p>
 
+        <!-- Todays entries and sum -->
         <div class="log-section">
             <ul id="entry-list"></ul>
             <div class="totals">
                 <span class="totals-label">Total</span>
-                <span class="totals-values">
-            <span><strong id="total-kcal">0</strong> kcal</span>
-            <span>P <strong id="total-protein">0</strong>g</span>
-            <span>C <strong id="total-carbs">0</strong>g</span>
-            <span>F <strong id="total-fat">0</strong>g</span>
-          </span>
+                <div class="totals-values">
+                    <span><strong id="total-kcal">0</strong> kcal</span>
+                    <span>P <strong id="total-protein">0</strong>g</span>
+                    <span>C <strong id="total-carbs">0</strong>g</span>
+                    <span>F <strong id="total-fat">0</strong>g</span>
+                </div>
             </div>
         </div>
 
@@ -211,7 +224,7 @@
             </div>
             <button type="submit" class="settings-save-btn">Add Todo</button>
         </form>
-        <div id="todo-list" class="todo-list"></div>
+        <div id="todo-list-settings" class="todo-list"></div>
 
     </section>
 </main>

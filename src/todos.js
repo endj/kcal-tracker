@@ -1,5 +1,6 @@
 (function () {
     const KEY = "kcaltracker.todos.v1";
+    const CHECKED_KEY = "kcaltracker.todos_checked.v1";
 
     function loadTodos() {
         try {
@@ -11,12 +12,28 @@
         }
     }
 
+    function loadCheckedDays() {
+        try {
+            const raw = localStorage.getItem(CHECKED_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch {
+            return {};
+        }
+    }
+
+    function fetchCheckedDay(day) {
+        return loadCheckedDays()[day] ?? {}
+    }
+
     function fetchTodosByDay(day) {
         const date = new Date(day);
-        console.log(day)
         const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
         const dayKey = days[date.getDay()];
         return loadTodos().filter(t => t.days.find(d => d === dayKey));
+    }
+
+    function saveCheckedDays(checkedDays) {
+        localStorage.setItem(CHECKED_KEY, JSON.stringify(checkedDays));
     }
 
     function saveTodos(todos) {
@@ -36,10 +53,14 @@
         return todos;
     }
 
-    function getTodo(id) {
-        return loadTodos().find((f) => f.id === id) || null;
+    function checkTodo(id, day, enabled) {
+        const checkedDays = loadCheckedDays();
+        const checkedDay = checkedDays[day] ?? {};
+        checkedDay[id] = enabled;
+        checkedDays[day] = checkedDay;
+        saveCheckedDays(checkedDays);
     }
 
     window.KCAL = window.KCAL || {};
-        window.KCAL.todos = {loadTodos, fetchTodosByDay, saveTodos, addTodo, removeTodo, getTodo};
+        window.KCAL.todos = {loadTodos, fetchTodosByDay, fetchCheckedDay, checkTodo, addTodo, removeTodo, loadCheckedDays};
 })();

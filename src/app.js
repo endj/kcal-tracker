@@ -8,7 +8,7 @@
     const {
         renderDay,
         renderFoods,
-        renderTodos,
+        renderSettingsTodos,
         renderFoodSelect,
         renderSettings,
         renderCalendar,
@@ -28,6 +28,26 @@
         if (v < 0) return null;
         if (!allowZero && v === 0) return null;
         return v;
+    }
+
+    function handleFreeFormEntry(e) {
+        e.preventDefault();
+        const form = e.target;
+        const {kcal, carbs, fat, name, protein } = form
+
+        addEntry(currentDate, {
+            id: crypto.randomUUID(),
+            foodId: null,
+            name: name.value,
+            grams: null,
+            kcal: readNumber(kcal, {allowZero: false}),
+            protein: readNumber(protein),
+            carbs: readNumber(carbs),
+            fat: readNumber(fat),
+        });
+        form.reset();
+        name.focus();
+        renderDay(currentDate);
     }
 
     function handleAddEntry(e) {
@@ -57,7 +77,6 @@
             fat: food.fatPer100g * factor,
         });
         form.reset();
-        form.elements.foodId.focus();
         renderDay(currentDate);
     }
 
@@ -137,7 +156,7 @@
         setActiveTab("#/settings");
         showView("settings");
         renderSettings();
-        renderTodos()
+        renderSettingsTodos()
     }
 
     function shiftMonth(yearMonth, delta) {
@@ -175,7 +194,6 @@
 
     function handleImportFoodDatabase(e) {
         e.preventDefault();
-        console.log("Clicked!")
         const textContent = document.getElementById("import-text").value;
         const json = JSON.parse(textContent)
         const foodItems = Array.isArray(json) ? json : [json];
@@ -264,6 +282,7 @@ Or
 
     function init() {
         document.getElementById("add-entry-form").addEventListener("submit", handleAddEntry);
+        document.getElementById("add-free-form").addEventListener("submit", handleFreeFormEntry);
         document.getElementById("entry-list").addEventListener("click", handleEntryListClick);
         document.getElementById("add-food-form").addEventListener("submit", handleAddFood);
         document.getElementById("foods-list").addEventListener("click", handleFoodsListClick);
